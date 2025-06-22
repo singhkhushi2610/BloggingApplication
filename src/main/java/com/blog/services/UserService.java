@@ -1,0 +1,15 @@
+package com.blog.services;
+
+import java.util.List;
+
+import com.blog.payloads.UserDto;
+
+public interface UserService {
+	
+	UserDto createUser(UserDto user);
+	UserDto updateUser(UserDto user, Integer id);
+	UserDto getUserById(Integer user);
+	List<UserDto> getAllUsers();
+	void deleteUser(Integer userId);
+	
+}
