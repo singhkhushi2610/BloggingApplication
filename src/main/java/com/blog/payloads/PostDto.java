@@ -1,6 +1,10 @@
 package com.blog.payloads;
 
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
+
+import com.blog.payloads.CommentDto;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -15,7 +19,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PostDto {
 
-private Integer postId;
+private String postId;
 	
 	@NotEmpty
 	private String title;
@@ -30,5 +34,7 @@ private Integer postId;
 	private UserDto user;
 	
 	private CategoryDto category;
+	
+	private Set<CommentDto> comments = new HashSet<>();
 
 }

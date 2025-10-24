@@ -34,19 +34,19 @@ public class CategoryController {
 	}
 	
 	@PutMapping("/{catgeoryId}")
-	public ResponseEntity<CategoryDto> updateCategory(@Valid @RequestBody CategoryDto categoryDto, @PathVariable Integer categoryId) {
+	public ResponseEntity<CategoryDto> updateCategory(@Valid @RequestBody CategoryDto categoryDto, @PathVariable String categoryId) {
 		CategoryDto updatedCategoryDto = this.categoryService.updateCategory(categoryDto, categoryId);
 		return ResponseEntity.ok(updatedCategoryDto);
 	}
 	
 	@DeleteMapping("/{categoryId}")
-	public ResponseEntity<?> deleteCategory(@Valid @RequestBody CategoryDto categoryDto, @PathVariable Integer categoryId) {
+	public ResponseEntity<?> deleteCategory(@Valid @RequestBody CategoryDto categoryDto, @PathVariable String categoryId) {
 		this.categoryService.deleteCategory(categoryId);
 		return new ResponseEntity<>(Map.of("message", "Category Deleted Successfully"), HttpStatus.OK);
 	}
 	
 	@GetMapping("/{categoryId}")
-	public ResponseEntity<CategoryDto> getCategoryById(@PathVariable Integer categoryId) {
+	public ResponseEntity<CategoryDto> getCategoryById(@PathVariable String categoryId) {
 		CategoryDto categoryDto = this.categoryService.getCategoryById(categoryId);
 		return ResponseEntity.ok(categoryDto);
 	}

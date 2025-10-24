@@ -6,10 +6,12 @@ import com.blog.payloads.UserDto;
 
 public interface UserService {
 	
+	UserDto registerNewUser(UserDto userDto);
+	
 	UserDto createUser(UserDto user);
-	UserDto updateUser(UserDto user, Integer id);
-	UserDto getUserById(Integer user);
+	UserDto updateUser(UserDto user, String id);
+	UserDto getUserById(String user);
 	List<UserDto> getAllUsers();
-	void deleteUser(Integer userId);
+	void deleteUser(String userId);
 	
 }

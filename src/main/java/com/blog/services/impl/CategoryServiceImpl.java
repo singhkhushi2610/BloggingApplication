@@ -31,7 +31,7 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
-	public CategoryDto updateCategory(CategoryDto categoryDto, Integer categoryId) {
+	public CategoryDto updateCategory(CategoryDto categoryDto, String categoryId) {
 		Category category = this.categoryRepo.findById(categoryId).orElseThrow(
 				() -> new ResourceNotFoundException("Category", "Id", categoryId));
 		
@@ -44,7 +44,7 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
-	public CategoryDto getCategoryById(Integer categoryId) {
+	public CategoryDto getCategoryById(String categoryId) {
 		Category category = this.categoryRepo.findById(categoryId).orElseThrow(
 				() -> new ResourceNotFoundException("Category", "Id", categoryId));
 		return this.categoryToDto(category);
@@ -59,7 +59,7 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
-	public void deleteCategory(Integer categoryId) {
+	public void deleteCategory(String categoryId) {
 		Category category = this.categoryRepo.findById(categoryId).orElseThrow(
 				() -> new ResourceNotFoundException("Category", "Id", categoryId));
 		this.categoryRepo.delete(category);

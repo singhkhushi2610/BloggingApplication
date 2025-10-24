@@ -6,6 +6,10 @@ import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import com.blog.entities.Category;
@@ -14,6 +18,7 @@ import com.blog.entities.User;
 import com.blog.exceptions.ResourceNotFoundException;
 import com.blog.payloads.CategoryDto;
 import com.blog.payloads.PostDto;
+import com.blog.payloads.PostResponse;
 import com.blog.payloads.UserDto;
 import com.blog.repositories.CategoryRepository;
 import com.blog.repositories.PostRepository;
@@ -36,7 +41,7 @@ public class PostServiceImpl implements PostService {
 	private ModelMapper modelMapper;
 
 	@Override
-	public PostDto createPost(PostDto postDto, Integer userId, Integer categoryId) {
+	public PostDto createPost(PostDto postDto, String userId, String categoryId) {
 				
 		User user = this.userRepo.findById(userId).orElseThrow(
 				() -> new ResourceNotFoundException("User", "Id", userId));
@@ -45,8 +50,8 @@ public class PostServiceImpl implements PostService {
 				() -> new ResourceNotFoundException("Category", "Id", categoryId));
 		
 		Post post = this.modelMapper.map(postDto, Post.class);
-		post.setUser(user);
-		post.setCategory(category);
+		post.setUserId(userId);
+		post.setCategoryId(categoryId);
 		post.setImageName("default.png");
 		post.setAddedDate(new Date());		
 		
@@ -60,47 +65,50 @@ public class PostServiceImpl implements PostService {
 	}
 
 	@Override
-	public PostDto updatePost(PostDto postDto, Integer postId) {
+	public PostDto updatePost(PostDto postDto, String postId) {
 		Post post = this.postRepo.findById(postId).orElseThrow(
 				() -> new ResourceNotFoundException("Post", "Id", postId));
 		post.setTitle(postDto.getTitle());
 		post.setContent(postDto.getContent());
+		post.setImageName(postDto.getImageName());
 		post.setAddedDate(new Date());
 		
-		return this.modelMapper.map(post, PostDto.class);
+		Post updatedPost = this.postRepo.save(post); // ✅ Save it
+	    return this.modelMapper.map(updatedPost, PostDto.class);
+	    
 	}
 
 	@Override
-	public PostDto getPostById(Integer postId) {
+	public PostDto getPostById(String postId) {
 		 Post post = this.postRepo.findById(postId).orElseThrow(
 				 () -> new ResourceNotFoundException("Post", "Id", postId));
 		return this.modelMapper.map(post, PostDto.class);
 	}
 
 	@Override
-	public List<PostDto> getPostByCategory(Integer categoryId) {
-		Category category = this.categoryRepo.findById(categoryId).orElseThrow(
-				() -> new ResourceNotFoundException("Category", "Id", categoryId));
-		List<Post> posts = this.postRepo.findByCategory(category);
-		
-		List<PostDto> postDtos = posts.stream().map(
-				post -> this.modelMapper.map(post, PostDto.class)).collect(
-						Collectors.toList());
-		return postDtos;
+	public PostResponse getPostByCategory(String categoryId, Integer pageNumber, Integer pageSize, String sortBy, String sortDir) {
+	    Category category = this.categoryRepo.findById(categoryId)
+	            .orElseThrow(() -> new ResourceNotFoundException("Category", "categoryId", categoryId));
+
+	    Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+	    Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, sort);
+	    Page<Post> pagePost = this.postRepo.findByCategoryId(categoryId, pageable);
+
+	    return createPostResponse(pagePost);
 	}
 
 	@Override
-	public List<PostDto> getPostByUser(Integer userId) {
-		User user = this.userRepo.findById(userId).orElseThrow(
-				() -> new ResourceNotFoundException("Category", "Id", userId));
-		List<Post> posts = this.postRepo.findByUser(user);
-		
-		List<PostDto> postDtos = posts.stream().map(
-				post -> this.modelMapper.map(post, PostDto.class)).collect(
-						Collectors.toList());
-		return postDtos;
-	}
+	public PostResponse getPostByUser(String userId, Integer pageNumber, Integer pageSize, String sortBy, String sortDir) {
+	    User user = this.userRepo.findById(userId)
+	            .orElseThrow(() -> new ResourceNotFoundException("User", "userId", userId));
 
+	    Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+	    Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, sort);
+	    Page<Post> pagePost = this.postRepo.findByUserId(userId, pageable);
+
+	    return createPostResponse(pagePost);
+	}
+	
 	@Override
 	public List<PostDto> getAllPosts() {
 		List<Post> posts = this.postRepo.findAll();
@@ -111,7 +119,29 @@ public class PostServiceImpl implements PostService {
 	}
 
 	@Override
-	public void deletePost(Integer postId) {
+	public PostResponse getAllPosts(Integer pageNumber, Integer pageSize, String sortBy, String sortDir) {
+		
+		Sort sort = (sortDir.equalsIgnoreCase("asc")) ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+		Pageable pageable = PageRequest.of(pageNumber, pageSize, sort);
+		Page<Post> pagePost = this.postRepo.findAll(pageable);
+		
+		List<Post> posts = pagePost.getContent();
+		List<PostDto> postDtos = posts.stream().map(
+				post -> this.modelMapper.map(post, PostDto.class)).collect(
+				Collectors.toList());
+		
+		PostResponse postResponse = new PostResponse();
+		postResponse.setContent(postDtos);
+		postResponse.setPageNumber(pagePost.getNumber());
+		postResponse.setPageSize(pagePost.getSize());
+		postResponse.setTotalElements(pagePost.getTotalElements());
+		postResponse.setTotalPages(pagePost.getTotalPages());
+		postResponse.setLastPage(pagePost.isLast());
+		return postResponse;
+	}
+
+	@Override
+	public void deletePost(String postId) {
 		Post post = this.postRepo.findById(postId).orElseThrow(
 				() -> new ResourceNotFoundException("Post", "Id", postId));
 		this.postRepo.delete(post);
@@ -119,12 +149,27 @@ public class PostServiceImpl implements PostService {
 	}
 
 	@Override
-	public List<PostDto> searchPosts(String keyword) {
-		List<Post> posts = this.postRepo.findByTitleContaining(keyword);
-		List<PostDto> postDtos = posts.stream().map(
-				post -> this.modelMapper.map(post, PostDto.class)).collect(
-						Collectors.toList());
-		return postDtos;
+	public PostResponse searchPosts(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortDir) {
+	    Sort sort = sortDir.equalsIgnoreCase("asc") ? Sort.by(sortBy).ascending() : Sort.by(sortBy).descending();
+	    Pageable pageable = PageRequest.of(pageNumber - 1, pageSize, sort);
+	    Page<Post> pagePost = this.postRepo.findByTitleContainingIgnoreCase(keyword, pageable);
+
+	    return createPostResponse(pagePost);
+	}
+	
+	private PostResponse createPostResponse(Page<Post> pagePost) {
+	    List<PostDto> postDtos = pagePost.getContent().stream()
+	            .map(post -> this.modelMapper.map(post, PostDto.class)).toList();
+
+	    PostResponse postResponse = new PostResponse();
+	    postResponse.setContent(postDtos);
+	    postResponse.setPageNumber(pagePost.getNumber() + 1);
+	    postResponse.setPageSize(pagePost.getSize());
+	    postResponse.setTotalElements(pagePost.getTotalElements());
+	    postResponse.setTotalPages(pagePost.getTotalPages());
+	    postResponse.setLastPage(pagePost.isLast());
+
+	    return postResponse;
 	}
 
 }
