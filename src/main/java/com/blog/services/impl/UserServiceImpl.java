@@ -1,16 +1,21 @@
 package com.blog.services.impl;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.config.ConfigDataResourceNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.blog.exceptions.*;
+import com.blog.config.AppConstants;
+import com.blog.entities.Role;
 import com.blog.entities.User;
+import com.blog.payloads.RoleDto;
 import com.blog.payloads.UserDto;
+import com.blog.repositories.RoleRepository;
 import com.blog.repositories.UserRepository;
 import com.blog.services.UserService;
 
@@ -22,16 +27,26 @@ public class UserServiceImpl implements UserService {
 	
 	@Autowired
 	private ModelMapper modelMapper;
+	
+	@Autowired
+	private RoleRepository roleRepo;
+	
+	@Autowired
+	private PasswordEncoder passwordEncoder;
 
 	@Override
 	public UserDto createUser(UserDto userDto) {
 		User user = this.dtoToUser(userDto);
+		Role userRole = roleRepo.findByName("ROLE_USER").orElseThrow(
+			    () -> new RuntimeException("Default role not found")
+			);
+		user.setRoles(Set.of(userRole));
 		User savedUser = this.userRepo.save(user);
 		return this.userToDto(savedUser);
 	}
 
 	@Override
-	public UserDto updateUser(UserDto userDto, Integer userId) {
+	public UserDto updateUser(UserDto userDto, String userId) {
 		User user = this.userRepo.findById(userId).orElseThrow(
 				() -> new ResourceNotFoundException(
 						"User", "Id", userId));
@@ -47,7 +62,7 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public UserDto getUserById(Integer userId) {
+	public UserDto getUserById(String userId) {
 		User user = this.userRepo.findById(userId).orElseThrow(
 				() -> new ResourceNotFoundException(
 						"User", "Id", userId));
@@ -64,12 +79,18 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public void deleteUser(Integer userId) {
-		User user = userRepo.findById(userId).orElseThrow(
-				() -> new ResourceNotFoundException(
-						"User", "Id", userId));
-		this.userRepo.delete(user);
+	public void deleteUser(String userId) {
+		User user = userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User", "Id", userId));
+
+		
+		user.getRoles().clear();
+		userRepo.save(user); 
+
+		
+		userRepo.delete(user);
 	}
+
 	
 	private User dtoToUser(UserDto userDto) {
 		
@@ -89,5 +110,30 @@ public class UserServiceImpl implements UserService {
 		UserDto userDto = this.modelMapper.map(user, UserDto.class);
 		return userDto;
 	}
+	
+	@Override
+	public UserDto registerNewUser(UserDto userDto) {
+	    User user = this.modelMapper.map(userDto, User.class);
+	    user.setPassword(this.passwordEncoder.encode(user.getPassword()));
+
+	    Role role = this.roleRepo.findById(AppConstants.USER)
+	            .orElseThrow(() -> new RuntimeException("Default role not found"));
+
+	    user.getRoles().add(role);
+
+	    User newUser = this.userRepo.save(user);
+
+	    UserDto userDtoResponse = this.modelMapper.map(newUser, UserDto.class);
+
+	    Set<RoleDto> roleDtos = newUser.getRoles()
+	            .stream()
+	            .map(r -> this.modelMapper.map(r, RoleDto.class))
+	            .collect(Collectors.toSet());
+
+	    userDtoResponse.setRoles(roleDtos);
+
+	    return userDtoResponse;
+	}
+
 	
 }

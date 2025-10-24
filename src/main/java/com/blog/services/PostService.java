@@ -3,14 +3,18 @@ package com.blog.services;
 import java.util.List;
 
 import com.blog.payloads.PostDto;
+import com.blog.payloads.PostResponse;
 
 public interface PostService {
-	PostDto createPost(PostDto postDto, Integer userId, Integer categoryId);
-	PostDto updatePost(PostDto postDto, Integer postId);
-	PostDto getPostById(Integer postId);
-	List<PostDto> getPostByCategory(Integer categoryId);
-	List<PostDto> getPostByUser(Integer userId);
+	PostDto createPost(PostDto postDto, String userId, String categoryId);
+	PostDto updatePost(PostDto postDto, String postId);
+	PostDto getPostById(String postId);
+	
+	PostResponse getPostByCategory(String categoryId, Integer pageNumber, Integer pageSize, String sortBy, String sortDir);
+	PostResponse getPostByUser(String userId, Integer pageNumber, Integer pageSize, String sortBy, String sortDir);
+	PostResponse searchPosts(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortDir);
+	PostResponse getAllPosts(Integer pageNumber, Integer pageSize, String sortBy, String sortDir);
+	
 	List<PostDto> getAllPosts();
-	void deletePost(Integer postId);
-	List<PostDto> searchPosts(String keyword);
+	void deletePost(String postId);
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,23 +28,17 @@ public class UserController {
 	@Autowired
 	private UserService userService;
 	
-	// POST - Create User
-	@PostMapping("/")
-	public ResponseEntity<UserDto> createUser(@Valid @RequestBody UserDto userDto) {
-		UserDto createdUserDto = this.userService.createUser(userDto);
-		return new ResponseEntity<>(createdUserDto, HttpStatus.CREATED);
-	}
-	
 	// PUT - Update User
 	@PutMapping("/{userId}")
-	public ResponseEntity<UserDto> updateUser(@Valid @RequestBody UserDto userDto, @PathVariable("userId") Integer userId) {
+	public ResponseEntity<UserDto> updateUser(@Valid @RequestBody UserDto userDto, @PathVariable("userId") String userId) {
 		UserDto updatedUserDto = this.userService.updateUser(userDto, userId);
 		return ResponseEntity.ok(updatedUserDto);
 	}
 	
 	// DELETE - Delete User
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@DeleteMapping("/{userId}")
-	public ResponseEntity<?> deleteUser(@RequestBody UserDto userDto, @PathVariable("userId") Integer userId) {
+	public ResponseEntity<?> deleteUser(@PathVariable("userId") String userId) {
 		this.userService.deleteUser(userId);
 		return new ResponseEntity<>(Map.of("message", "User Deleted Successfully"), HttpStatus.OK);
 	}
@@ -55,7 +50,7 @@ public class UserController {
 	}
 	
 	@GetMapping("/{userId}")
-	public ResponseEntity<UserDto> getUserById(@PathVariable Integer userId) {
+	public ResponseEntity<UserDto> getUserById(@PathVariable String userId) {
 		UserDto userDto = this.userService.getUserById(userId);
 		return ResponseEntity.ok(userDto);
 	}

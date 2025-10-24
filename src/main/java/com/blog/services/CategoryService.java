@@ -7,9 +7,9 @@ import com.blog.payloads.CategoryDto;
 public interface CategoryService {
 	
 	CategoryDto createCategory(CategoryDto category);
-	CategoryDto updateCategory(CategoryDto category, Integer categoryId);
-	CategoryDto getCategoryById(Integer categoryId);
+	CategoryDto updateCategory(CategoryDto category, String categoryId);
+	CategoryDto getCategoryById(String categoryId);
 	List<CategoryDto> getAllCategories();
-	void deleteCategory(Integer categoryId);
+	void deleteCategory(String categoryId);
 	
 }

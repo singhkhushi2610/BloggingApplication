@@ -12,7 +12,7 @@ import lombok.Setter;
 public class CategoryDto {
 	
 	
-	private Integer categoryId;
+	private String categoryId;
 	
 	@NotBlank
 	@Size(min=4, max=12)
