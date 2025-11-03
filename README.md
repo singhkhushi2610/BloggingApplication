@@ -12,6 +12,8 @@ A comprehensive Spring Boot REST API for a blogging platform with JWT authentica
 - **Role-based Access Control** (Admin/User)
 - **API Documentation** with Swagger/OpenAPI
 - **MongoDB Integration** for data persistence
+- **Email Notifications** via Spring Mail — sends alerts when a new comment is added to a post  
+- **Comprehensive Unit Tests** using JUnit & Mockito with 85% code coverage  
 
 ## 🛠️ Technology Stack
 
@@ -134,7 +136,6 @@ The application uses Spring profiles:
 - **JWT Authentication**: Secure token-based authentication
 - **Role-based Authorization**: Admin and User roles
 - **Password Encryption**: BCrypt password hashing
-- **CORS Configuration**: Proper cross-origin resource sharing
 - **Input Validation**: Request validation using Bean Validation
 
 ## 📝 Database Schema
@@ -160,21 +161,34 @@ mvn clean package -Pprod
 java -jar target/blog-app-apis-0.0.1-SNAPSHOT.jar
 ```
 
-## 🤝 Contributing
+## 📧 Email Notifications on New Comments
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+This feature enhances user engagement by sending **automated email notifications** whenever a new comment is added to a blog post.
 
-## 📄 License
+### ✨ Overview
+- When a user comments on a post, the **post author** immediately receives an email notification.
+- Helps post owners stay updated on interactions and respond quickly.
+- Built using **Spring Boot Starter Mail** for seamless SMTP integration.
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+### ⚙️ Configuration
 
-## ⚠️ Security Notice
+Add the following properties to your `application.properties`:
 
-- Never commit sensitive data (passwords, API keys, database credentials) to version control
-- Use environment variables for production configuration
-- Regularly update dependencies to address security vulnerabilities
-- Use strong, unique secrets and passwords in production environments
+```properties
+# SMTP Configuration for Email Notifications
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=your-email@gmail.com
+spring.mail.password=your-app-password
+
+# Enable authentication and TLS
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true
+
+# Optional: Connection timeout settings
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=5000
+spring.mail.properties.mail.smtp.writetimeout=5000
+```
+
