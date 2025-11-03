@@ -1,0 +1,1 @@
+INDEX VERSION 1.134+D:\Github\BloggingApplication\.metadata\.plugins\org.eclipse.jdt.core

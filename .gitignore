@@ -1,0 +1,51 @@
+# === Maven ===
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# === Java Compiled Files ===
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+
+# === Build Tools ===
+build/
+.gradle/
+.mvn/
+
+# === Spring Boot ===
+.springBeans
+sts4-cache/
+
+# === IDE (Backend specific) ===
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+*.iws
+*.iml
+*.ipr
+
+# === Environment & Configuration ===
+.env
+.env.local
+.env.production
+.env.development
+application-dev.properties
+application-local.properties
+application-secret.properties
+application-prod.properties
+application-*.yml
+
+# === Logs ===
+*.log
+logs/
+
+# === Temporary ===
+*.tmp
+*.temp
